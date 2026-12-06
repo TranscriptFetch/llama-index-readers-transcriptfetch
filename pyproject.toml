@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "llama-index-readers-transcriptfetch"
-version = "0.1.0"
+version = "0.1.1"
 description = "LlamaIndex reader for TranscriptFetch: transcripts of YouTube, TikTok and Instagram videos, whole channels, playlists and searches, chunked for RAG with timestamped citations."
 readme = "README.md"
 license = "MIT"
