@@ -116,7 +116,7 @@ def test_plain_calls_send_nothing_new() -> None:
     )
     TranscriptFetchReader(api_key="k", base_url=BASE).load_data(channel="@c")
     assert json.loads(listing.calls.last.request.content) == {"channel": "@c", "limit": 25}
-    assert json.loads(batch.calls.last.request.content) == {"videoIds": ["a"], "mode": "auto"}
+    assert json.loads(batch.calls.last.request.content) == {"video_ids": ["a"], "mode": "auto"}
 
 
 @respx.mock
@@ -132,7 +132,9 @@ def test_channel_job_reads_every_page(monkeypatch) -> None:
     ])
     cancel = respx.delete(JOB_URL)
     docs = _job_reader(mode="captions", language="es").load_data(channel="@c", max_videos=60)
-    assert [d.id_ for d in docs] == ["a", "b"]
+    assert [d.id_ for d in docs] == [
+        "https://www.youtube.com/watch?v=a", "https://www.youtube.com/watch?v=b",
+    ]
     assert json.loads(start.calls.last.request.content) == {
         "channel": "@c", "max_videos": 60,
         "transcripts": {"mode": "captions", "timestamps": False, "language": "es"},
@@ -149,7 +151,7 @@ def test_channel_job_timeout_cancels_and_keeps_what_it_fetched() -> None:
     ])
     cancel = respx.delete(JOB_URL).mock(return_value=_job("cancelled"))
     docs = _job_reader(job_timeout=0).load_data(channel="@c")
-    assert [d.id_ for d in docs] == ["a"]
+    assert [d.text for d in docs] == ["text of a"]
     assert cancel.called
 
 

@@ -53,9 +53,10 @@ class TranscriptFetchReader(BasePydanticReader):
             for the spoken language only (YouTube and TikTok). A video without
             that track is skipped.
         use_channel_job: Load ``channel`` as one channel job (beta). Off by
-            default. ``wait_for_audio`` and ``audio_timeout`` do not apply.
+            default. With ``mode="auto"`` the job can use AI transcription
+            credits. ``audio_timeout`` does not apply.
         job_timeout: Seconds to wait for the channel job. A job still running
-            then is cancelled and what it fetched is loaded.
+            then is cancelled and what it finished is loaded.
     """
 
     is_remote: bool = True

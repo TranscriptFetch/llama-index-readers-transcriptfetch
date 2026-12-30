@@ -14,8 +14,6 @@ from llama_index.readers.transcriptfetch import TranscriptFetchReader
 
 BASE = "https://api.test"
 COVERS = json.loads((Path(__file__).parent.parent / "api-coverage.json").read_text())["covers"]
-# The SDK sends the batch list under its older key, which the API also accepts.
-ALIASES = {"videoIds": "video_ids"}
 
 
 def _ok(data: dict) -> httpx.Response:
@@ -32,6 +30,8 @@ def _answer(request: httpx.Request) -> httpx.Response:
     if path.startswith("/api/v2/jobs/channel"):
         if request.method == "POST":
             return _ok({"id": "cjob_1", "status": "queued"})
+        if request.method == "DELETE":
+            return _ok({"id": "cjob_1", "status": "cancelled"})
         if request.url.params.get("limit") == "1":
             return _ok({"id": "cjob_1", "status": "running"})
         more = None if request.url.params.get("cursor") else "25"
@@ -67,5 +67,5 @@ def test_coverage_file_matches_what_is_sent() -> None:
         request = call.request
         fields = json.loads(request.content) if request.content else {}
         names = set(fields) | set(request.url.params.keys())
-        sent.setdefault(_operation(request), set()).update(ALIASES.get(n, n) for n in names)
+        sent.setdefault(_operation(request), set()).update(names)
     assert sent == {op: set(fields) for op, fields in COVERS.items()}

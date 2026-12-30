@@ -53,9 +53,14 @@ reader = TranscriptFetchReader(chunks=True, use_channel_job=True, job_timeout=72
 docs = reader.load_data(channel="@3blue1brown", max_videos=500)
 ```
 
-Instead of listing and fetching from your machine, the reader starts one [channel job](https://transcriptfetch.com/docs), waits for it to end and reads every result. `max_videos` still defaults to 25. A job takes up to 1,000 videos on Free, Basic and Pro (one job at a time) and 25,000 on Mega and Scale (two). It costs the same: 1 credit per listing page and 1 per caption transcript, with audio transcription at the usual rate under `mode="auto"`.
+Instead of listing and fetching from your machine, the reader starts one [channel job](https://transcriptfetch.com/docs/channel-jobs?utm_source=github&utm_medium=integration&utm_campaign=llama-index-readers-transcriptfetch), waits for it to end and reads every result, so no Documents arrive before then. It is off by default.
 
-The reader waits up to `job_timeout` seconds (default 3600). A job still running then is cancelled, so it charges nothing more, and what it has fetched is loaded with a warning; with `continue_on_failure=False` it raises instead, naming the job. If you stop your program while it waits, the job keeps running; its ID is logged at info level. `wait_for_audio` and `audio_timeout` do not apply to channel jobs, and `query` cannot be used with one.
+- `max_videos` still caps the load (default 25). A job takes up to 1,000 videos on Free, Basic and Pro (one job at a time), and 25,000 on Mega and Scale (two).
+- It costs what the default way costs: 1 credit per listing page and 1 per caption transcript. With `mode="auto"` (the default) a channel job can use AI transcription credits, as loading does today: 1 per started 5 minutes of audio for a video without captions. `mode="captions"` never does, and neither does `wait_for_audio=False`.
+- `job_timeout` is in seconds (default 3600). A job still running then is cancelled, and what it finished is loaded with a warning. With `continue_on_failure=False` it raises instead.
+- A job that fails also loads what it finished; one that failed with nothing raises.
+- A video gets the same Document `id` and metadata as when the channel is loaded the default way.
+- `query` cannot be used with a channel job.
 
 ## Sources
 
