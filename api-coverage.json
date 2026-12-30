@@ -1,0 +1,30 @@
+{
+  "covers": {
+    "POST /api/v2/transcripts/batch": ["video_ids", "mode", "chunks", "language"],
+    "POST /api/v2/transcripts/channel": ["channel", "limit", "cursor", "tab", "sort", "query", "since_video_id"],
+    "POST /api/v2/transcripts/playlist": ["playlist", "limit", "cursor"],
+    "POST /api/v2/transcripts/search": ["query", "platform", "limit", "cursor", "captions", "duration", "sort", "upload_date"],
+    "GET /api/v2/transcripts/jobs/{jobId}": [],
+    "POST /api/v2/jobs/channel": ["channel", "tab", "sort", "since_video_id", "max_videos", "transcripts"],
+    "GET /api/v2/jobs/channel/{channelJobId}": ["cursor", "limit"],
+    "DELETE /api/v2/jobs/channel/{channelJobId}": []
+  },
+  "leaves_out": {
+    "POST /api/v2/transcripts/video": "the reader fetches through batch, at the same price",
+    "POST /api/v2/transcripts/batch markdown": "Document text stays plain for embedding; chunks carry the time links",
+    "POST /api/v2/transcripts/search type": "channel and playlist results are not Documents",
+    "POST /api/v2/transcripts/search transcripts": "batch gives the same transcripts at the same price, without the 10 row limit",
+    "POST /api/v2/jobs/channel platform": "read from the channel",
+    "POST /api/v2/jobs/channel webhook_url": "a reader waits and returns Documents",
+    "GET /api/v2/jobs/channel": "a reader reads only the job it started",
+    "GET /api/v2/me": "account calls are not loading documents",
+    "GET /api/v2/health": "health calls are not loading documents",
+    "POST /api/v2/monitors": "monitors are not part of a reader",
+    "GET /api/v2/monitors": "monitors are not part of a reader",
+    "GET /api/v2/monitors/{monitorId}": "monitors are not part of a reader",
+    "PATCH /api/v2/monitors/{monitorId}": "monitors are not part of a reader",
+    "DELETE /api/v2/monitors/{monitorId}": "monitors are not part of a reader",
+    "GET /api/v2/monitors/{monitorId}/events": "monitors are not part of a reader",
+    "POST /api/v2/monitors/{monitorId}/check": "monitors are not part of a reader"
+  }
+}

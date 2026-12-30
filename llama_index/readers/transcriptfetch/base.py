@@ -27,7 +27,8 @@ class TranscriptFetchReader(BasePydanticReader):
     source: ``videos`` (a URL or ID, or a list), ``channel``, ``playlist`` or
     ``search``. With ``chunks=True`` the API splits each transcript into pieces
     sized for an embedding model, one Document per piece, with ``start`` /
-    ``end`` seconds and a ``source`` link to that moment.
+    ``end`` seconds and a ``source`` link to that moment. A large channel can
+    be loaded as one channel job (beta) with ``use_channel_job=True``.
 
     Example:
         .. code-block:: python
@@ -48,6 +49,13 @@ class TranscriptFetchReader(BasePydanticReader):
         audio_timeout: Seconds to wait for one audio transcription.
         continue_on_failure: Log and skip a failing video instead of raising.
         base_url: API base URL override.
+        language: Caption language, a code such as ``"es"`` or ``"original"``
+            for the spoken language only (YouTube and TikTok). A video without
+            that track is skipped.
+        use_channel_job: Load ``channel`` as one channel job (beta). Off by
+            default. ``wait_for_audio`` and ``audio_timeout`` do not apply.
+        job_timeout: Seconds to wait for the channel job. A job still running
+            then is cancelled and what it fetched is loaded.
     """
 
     is_remote: bool = True
@@ -60,6 +68,9 @@ class TranscriptFetchReader(BasePydanticReader):
     audio_timeout: float = 900.0
     continue_on_failure: bool = True
     base_url: str | None = None
+    language: str | None = None
+    use_channel_job: bool = False
+    job_timeout: float = 3600.0
 
     @classmethod
     def class_name(cls) -> str:
@@ -80,6 +91,13 @@ class TranscriptFetchReader(BasePydanticReader):
         search: str | None = None,
         search_platform: Literal["youtube", "tiktok", "instagram"] | None = None,
         max_videos: int = 25,
+        tab: Literal["videos", "shorts", "live"] | None = None,
+        sort: Literal["newest", "popular", "oldest", "relevance", "views"] | None = None,
+        since_video_id: str | None = None,
+        query: str | None = None,
+        captions: bool | None = None,
+        duration: Literal["short", "medium", "long"] | None = None,
+        upload_date: Literal["hour", "today", "week", "month", "year"] | None = None,
     ) -> Iterator[Document]:
         """Yield one Document per video, or per chunk with ``chunks=True``.
 
@@ -92,6 +110,19 @@ class TranscriptFetchReader(BasePydanticReader):
             search: A search query; YouTube unless ``search_platform`` says otherwise.
             search_platform: ``"youtube"``, ``"tiktok"`` or ``"instagram"``.
             max_videos: Most videos to take from a channel, playlist or search.
+            tab: ``channel`` on YouTube: ``"videos"`` (default), ``"shorts"``
+                or ``"live"``.
+            sort: ``channel`` on YouTube: ``"newest"`` (default), ``"popular"``
+                or ``"oldest"``. ``search`` on YouTube: ``"relevance"``
+                (default) or ``"views"``.
+            since_video_id: ``channel``: only videos newer than this one.
+            query: ``channel`` on YouTube: only the channel's videos that match.
+                Leave ``tab`` and ``sort`` unset.
+            captions: ``search`` on YouTube: only videos with captions.
+            duration: ``search`` on YouTube: ``"short"`` (under 4 minutes),
+                ``"medium"`` (4 to 20) or ``"long"`` (over 20).
+            upload_date: ``search`` on YouTube: uploaded in the last ``"hour"``,
+                ``"today"``, ``"week"``, ``"month"`` or ``"year"``.
         """
         opts = FetchOptions(
             videos=normalize_videos(videos),
@@ -107,6 +138,16 @@ class TranscriptFetchReader(BasePydanticReader):
             wait_for_audio=self.wait_for_audio,
             audio_timeout=self.audio_timeout,
             continue_on_failure=self.continue_on_failure,
+            language=self.language,
+            tab=tab,
+            sort=sort,
+            since_video_id=since_video_id,
+            query=query,
+            captions=captions,
+            duration=duration,
+            upload_date=upload_date,
+            use_channel_job=self.use_channel_job,
+            job_timeout=self.job_timeout,
         )
         with self._client() as client:
             for record in iter_records(client, opts):
